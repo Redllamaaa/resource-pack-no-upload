@@ -1,11 +1,12 @@
 package com.robsutar.rnu.fabric;
 
 import com.robsutar.rnu.*;
-import net.minecraft.network.protocol.game.ClientboundResourcePackPacket;
-import net.minecraft.network.protocol.game.ServerboundResourcePackPacket;
+import net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket;
+import net.minecraft.network.protocol.common.ServerboundResourcePackPacket;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.HashMap;
+import java.util.Optional;
 import java.util.Map;
 
 public class FabricListener {
@@ -43,11 +44,12 @@ public class FabricListener {
 
     private void addPending(ServerPlayer player, ResourcePackInfo resourcePackInfo) {
         pending.put(player, System.currentTimeMillis());
-        player.connection.send(new ClientboundResourcePackPacket(
+        player.connection.send(new ClientboundResourcePackPushPacket(
+                resourcePackInfo.id(),
                 resourcePackInfo.uri(),
                 resourcePackInfo.hashStr(),
                 false,
-                rnu.text(resourcePackInfo.prompt())
+                Optional.ofNullable(resourcePackInfo.prompt()).map(rnu::text)
         ));
     }
 

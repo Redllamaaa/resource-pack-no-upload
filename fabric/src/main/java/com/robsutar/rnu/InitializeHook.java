@@ -5,11 +5,12 @@ import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.robsutar.rnu.fabric.RNUCommand;
 import com.robsutar.rnu.fabric.RNUPackLoadedCallback;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.command.v1.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.logging.Level;
@@ -46,11 +47,11 @@ public class InitializeHook implements ModInitializer {
             rnu = null;
         });
 
-        CommandRegistrationCallback.EVENT.register((dispatcher, environment) -> {
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             RNUCommand command = new RNUCommand(this, "resourcepacknoupload");
             LiteralCommandNode<CommandSourceStack> node = dispatcher.register(command);
             dispatcher.register(LiteralArgumentBuilder.<CommandSourceStack>literal("rnu")
-                    .requires(source -> source.hasPermission(2))
+                    .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                     .redirect(node));
         });
 

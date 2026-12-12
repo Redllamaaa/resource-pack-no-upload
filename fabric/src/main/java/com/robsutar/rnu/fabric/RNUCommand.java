@@ -7,11 +7,12 @@ import com.robsutar.rnu.ResourcePackLoadException;
 import com.robsutar.rnu.ResourcePackNoUpload;
 import com.robsutar.rnu.ResourcePackState;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.permissions.Permissions;
 
 public class RNUCommand extends LiteralArgumentBuilder<CommandSourceStack> {
     public RNUCommand(InitializeHook hook, String literal) {
         super(literal);
-        requires(source -> source.hasPermission(2));
+        requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
 
         then(LiteralArgumentBuilder.<CommandSourceStack>literal("reload").executes((context) -> {
             ResourcePackNoUpload rnu = hook.rnu();

@@ -34,8 +34,8 @@ import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 @Plugin(id = "resource-pack-no-upload",
-        name = "@name@",
-        version = "@version@",
+        name = "{{name}}",
+        version = "{{version}}",
         description = "Send your resource pack, without uploading it",
         authors = {"Robsutar"})
 public final class ResourcePackNoUpload implements IResourcePackNoUploadInternal {
@@ -100,7 +100,7 @@ public final class ResourcePackNoUpload implements IResourcePackNoUploadInternal
     }
 
     public String getName() {
-        return "@name@";
+        return "{{name}}";
     }
 
     @Override
