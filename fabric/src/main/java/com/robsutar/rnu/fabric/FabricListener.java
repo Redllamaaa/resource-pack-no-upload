@@ -33,8 +33,7 @@ public class FabricListener {
                     }
                 }
             }), delayed.resendingDelay());
-        }
-        if (rnu.serverConfig().sender() instanceof ResourcePackSender.NoSenderFixedLink) {
+        } else if (rnu.serverConfig().sender() instanceof ResourcePackSender.NoSenderFixedLink) {
             rnu.getLogger().info("No automatic resource pack sending enabled (NoSenderFixedLink).");
             rnu.getLogger().info("Make sure you are sending the resource link for the players by another way.");
         } else {
@@ -108,6 +107,9 @@ public class FabricListener {
         if (rnu.serverConfig().sender() instanceof ResourcePackSender.NoSenderFixedLink) {
             return;
         }
+
+        // During SERVER_STARTING the player list doesn't exist yet; nobody is online, joins are handled separately.
+        if (rnu.getServer().getPlayerList() == null) return;
 
         for (ServerPlayer player : rnu.getServer().getPlayerList().getPlayers()) {
             addPending(player, resourcePackInfo);
