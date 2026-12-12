@@ -72,33 +72,23 @@ public class FabricListener {
         if (pending.remove(player) != null) {
             RNUConfig config = rnu.config();
 
-            switch (action.name()) {
-                // Intermediates called here.
-                case "ACCEPTED":
-                case "DOWNLOADED":
-                    break;
-                case "DECLINED": {
+            switch (action) {
+                case DECLINED:
                     if (config.kickOnRefuseMessage() != null) {
                         player.connection.disconnect(rnu.text(config.kickOnRefuseMessage()));
                     }
                     break;
-                }
-                case "INVALID_URL":
-                case "FAILED_DOWNLOAD":
-                case "FAILED_RELOAD":
-                case "DISCARDED": {
+                case INVALID_URL:
+                case FAILED_DOWNLOAD:
+                case FAILED_RELOAD:
+                case DISCARDED:
                     if (config.kickOnFailMessage() != null) {
                         player.connection.disconnect(rnu.text(config.kickOnFailMessage().replace("<error_code>", action.name())));
                     }
                     break;
-                }
-                case "SUCCESSFULLY_LOADED":
-                    // All ok.
-                    break;
                 default:
-                    throw new IllegalStateException(
-                            "Invalid state. Is " + rnu.getName() + " outdated?"
-                    );
+                    // ACCEPTED, DOWNLOADED (intermediates) and SUCCESSFULLY_LOADED need no action.
+                    break;
             }
         }
     }

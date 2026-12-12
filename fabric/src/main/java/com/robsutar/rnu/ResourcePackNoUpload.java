@@ -1,7 +1,6 @@
 package com.robsutar.rnu;
 
 import com.robsutar.rnu.fabric.FabricListener;
-import com.robsutar.rnu.fabric.RNUPackLoadedCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -11,10 +10,8 @@ import org.jetbrains.annotations.Nullable;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
-import java.net.URL;
-import java.net.URLConnection;
 import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -45,7 +42,7 @@ public class ResourcePackNoUpload implements IResourcePackNoUploadInternal {
 
     @Override
     public void onPackLoaded(ResourcePackInfo resourcePackInfo) {
-        RNUPackLoadedCallback.EVENT.invoker().view(resourcePackInfo);
+        listener.onRNUPackLoaded(resourcePackInfo);
     }
 
     @Override
@@ -68,19 +65,12 @@ public class ResourcePackNoUpload implements IResourcePackNoUploadInternal {
 
         if (!outDir.exists() && !outDir.mkdirs()) throw new IllegalStateException();
 
-        try {
-            if (!outFile.exists() || replace) {
-                OutputStream out = Files.newOutputStream(outFile.toPath());
-                byte[] buf = new byte[1024];
-                int len;
-                while ((len = in.read(buf)) > 0) {
-                    out.write(buf, 0, len);
-                }
-                out.close();
-                in.close();
-            } else {
-                logger.log(Level.WARNING, "Could not save " + outFile.getName() + " to " + outFile + " because " + outFile.getName() + " already exists.");
-            }
+        if (outFile.exists() && !replace) {
+            logger.log(Level.WARNING, "Could not save " + outFile.getName() + " to " + outFile + " because " + outFile.getName() + " already exists.");
+            return;
+        }
+        try (InputStream src = in) {
+            Files.copy(src, outFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException ex) {
             logger.log(Level.SEVERE, "Could not save " + outFile.getName() + " to " + outFile, ex);
         }
@@ -88,19 +78,7 @@ public class ResourcePackNoUpload implements IResourcePackNoUploadInternal {
 
     @Nullable
     public InputStream getResource(@NotNull String filename) {
-        try {
-            URL url = getClass().getClassLoader().getResource(filename);
-
-            if (url == null) {
-                return null;
-            }
-
-            URLConnection connection = url.openConnection();
-            connection.setUseCaches(false);
-            return connection.getInputStream();
-        } catch (IOException ex) {
-            return null;
-        }
+        return getClass().getClassLoader().getResourceAsStream(filename);
     }
 
     public String getId() {

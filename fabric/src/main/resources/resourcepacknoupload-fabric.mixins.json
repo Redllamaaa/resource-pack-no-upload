@@ -5,9 +5,6 @@
   "mixins": [
     "MixinServerGamePacketListenerImpl"
   ],
-  "plugin": "com.robsutar.rnu.fabric.internal.MixinConfigPlugin",
-  "server": [
-  ],
   "injectors": {
     "defaultRequire": 1
   }

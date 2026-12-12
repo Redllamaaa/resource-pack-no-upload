@@ -3,7 +3,6 @@ package com.robsutar.rnu;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.robsutar.rnu.fabric.RNUCommand;
-import com.robsutar.rnu.fabric.RNUPackLoadedCallback;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -67,13 +66,6 @@ public class InitializeHook implements ModInitializer {
             if (rnu == null) return;
             ServerPlayer player = handler.player;
             rnu.listener().onPlayerQuit(player);
-        });
-
-        RNUPackLoadedCallback.EVENT.register((resourcePackInfo) -> {
-            if (rnu == null) return;
-            // In the first rnu loading, the event is called before the listener
-            if (rnu.listener() == null) return;
-            rnu.listener().onRNUPackLoaded(resourcePackInfo);
         });
     }
 
